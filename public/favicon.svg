@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ikon TAKAR BUDAYA: motif kawung emas antik di atas sogan gelap -->
+  <rect width="512" height="512" rx="104" fill="#130d08"/>
+  <g transform="translate(256 256)">
+    <g fill="#a87a40">
+      <ellipse cx="0" cy="-98" rx="58" ry="92" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-98" rx="58" ry="92" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-98" rx="58" ry="92" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-98" rx="58" ry="92" transform="rotate(315)"/>
+    </g>
+    <g fill="#130d08">
+      <ellipse cx="0" cy="-104" rx="14" ry="30" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-104" rx="14" ry="30" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-104" rx="14" ry="30" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-104" rx="14" ry="30" transform="rotate(315)"/>
+    </g>
+    <circle r="20" fill="#cf9e5f"/>
+  </g>
+</svg>

@@ -127,8 +127,9 @@
   max-width: calc(100% - 32px);
 }
 
-/* Layar sempit: satu baris sendiri di atas header agar tidak menimpa judul */
-@media (max-width: 720px) {
+/* Layar sempit: satu baris sendiri di atas header agar tidak menimpa judul / aksara
+   (960px: cukup untuk tema + lonceng notifikasi + email panjang di samping aksara) */
+@media (max-width: 960px) {
   .top-bar {
     position: static;
     justify-content: flex-end;
@@ -170,6 +171,21 @@
 .theme-toggle svg {
   width: 18px;
   height: 18px;
+}
+
+/* Tombol lonceng notifikasi (memakai gaya .theme-toggle) */
+.notif-toggle.is-on {
+  background: var(--gold-subtle);
+  border-color: var(--gold-prada);
+}
+
+.notif-toggle.is-blocked {
+  color: var(--text-dim);
+}
+
+.notif-toggle:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 /* Reset Dasar */
@@ -1255,6 +1271,29 @@ input[type="date"].text-input::-webkit-calendar-picker-indicator:hover {
   font-weight: 700;
   margin-left: 6px;
   white-space: nowrap;
+}
+
+button.toast-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.toast-link.is-dim {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Pemberitahuan aplikasi (versi baru PWA, tombol notifikasi): di bawah seperti notifikasi riwayat,
+   bukan di atas, agar tidak menutupi tombol di .top-bar */
+.floating-toast.is-notice {
+  max-width: min(480px, calc(100vw - 32px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
 }
 
 /* Halaman riwayat: filter */

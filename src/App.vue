@@ -3,20 +3,33 @@ import AppHeader from './components/AppHeader.vue';
 import AppFooter from './components/AppFooter.vue';
 import ThemeToggle from './components/ThemeToggle.vue';
 import PrintSheet from './components/PrintSheet.vue';
-import { watch } from 'vue';
+import PwaUpdatePrompt from './components/PwaUpdatePrompt.vue';
+import NotifikasiToggle from './components/NotifikasiToggle.vue';
+import { onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useTakarStore } from './composables/useTakarStore.js';
 import { useAuth } from './composables/useAuth.js';
+import { usePushNotifikasi } from './composables/usePushNotifikasi.js';
 
 const route = useRoute();
 const router = useRouter();
 const { printJob, isDirty, resetForm } = useTakarStore();
 const { user, isLoggedIn, signOut } = useAuth();
+const { lepasSaatKeluar } = usePushNotifikasi();
 
 async function logout() {
   if (isDirty.value && !window.confirm('Isian di Kalkulator belum disimpan dan akan hilang. Tetap keluar?')) return;
+  await lepasSaatKeluar(); // selagi sesi masih ada: perangkat ini berhenti menerima notifikasi akun ini
   await signOut();
 }
+
+// Notifikasi diklik saat aplikasi sudah terbuka: service worker meminta pindah halaman (lihat src/sw.js).
+function onSwMessage(event) {
+  const { type, path } = event.data ?? {};
+  if (type === 'BUKA_HALAMAN' && typeof path === 'string' && path.startsWith('/')) router.push(path);
+}
+onMounted(() => navigator.serviceWorker?.addEventListener('message', onSwMessage));
+onBeforeUnmount(() => navigator.serviceWorker?.removeEventListener('message', onSwMessage));
 
 // Keluar (tombol, tab lain, atau sesi kedaluwarsa): kosongkan form dan kembali ke halaman login.
 watch(isLoggedIn, (loggedIn) => {
@@ -33,9 +46,10 @@ watch(isLoggedIn, (loggedIn) => {
   </div>
 
   <div class="main-wrapper">
-    <!-- Pojok kanan atas: mode gelap/terang, lalu pengguna login + tombol keluar -->
+    <!-- Pojok kanan atas: mode gelap/terang, notifikasi (akun penerima), lalu pengguna login + tombol keluar -->
     <div class="top-bar">
       <ThemeToggle />
+      <NotifikasiToggle v-if="isLoggedIn" />
       <div v-if="isLoggedIn" class="session-bar">
         <span class="session-user" :title="user?.email">👤 {{ user?.email }}</span>
         <button type="button" class="session-logout" @click="logout">Keluar</button>
@@ -57,4 +71,7 @@ watch(isLoggedIn, (loggedIn) => {
 
   <!-- Lembar cetak dari tombol PDF (kalkulator & riwayat). Di luar .main-wrapper agar ikut tercetak. -->
   <PrintSheet v-if="printJob" :report="printJob" />
+
+  <!-- Pemberitahuan versi baru aplikasi (PWA) -->
+  <PwaUpdatePrompt />
 </template>
