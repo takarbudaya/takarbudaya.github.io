@@ -1,5 +1,9 @@
-/** Tombol cepat luas area (m²). */
-export const QUICK_AREAS = [100, 300, 500, 700, 1000];
+/** Tombol cepat luas area (m²), dengan pembanding ukuran yang mudah dibayangkan. */
+export const QUICK_AREAS = [
+  { value: 100, note: 'Setara luas lapangan badminton' },
+  { value: 300, note: 'Setara luas lapangan voli' },
+  { value: 1000, note: 'Setara seperempat luas lapangan basket' }
+];
 
 /** Pilihan kepadatan penonton (D) dalam orang per m². */
 export const DENSITY_OPTIONS = [

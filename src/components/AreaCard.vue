@@ -17,26 +17,46 @@ const isQuickActive = (val) => state.areaMode === 'quick' && state.quickAreaVal 
       desc="Pilih ukuran cepat atau masukkan ukuran luas area efektif"
     />
 
-    <!-- Tombol cepat luas (klik untuk pilih, klik lagi untuk batal) -->
-    <div class="quick-buttons-row">
-      <button
-        v-for="val in QUICK_AREAS"
-        :key="val"
-        type="button"
-        class="quick-btn"
-        :class="{ active: isQuickActive(val) }"
-        @click="toggleArea(val)"
+    <!-- Pilihan cepat luas (klik untuk pilih, klik lagi untuk batal), tampilan sama dengan kartu kepadatan -->
+    <div class="selection-grid area-options" role="radiogroup" aria-label="Luas area penonton">
+      <div
+        v-for="opt in QUICK_AREAS"
+        :key="opt.value"
+        class="select-card"
+        :class="{ active: isQuickActive(opt.value) }"
+        role="radio"
+        :aria-checked="isQuickActive(opt.value)"
+        tabindex="0"
+        @click="toggleArea(opt.value)"
+        @keydown.enter.prevent="toggleArea(opt.value)"
+        @keydown.space.prevent="toggleArea(opt.value)"
       >
-        {{ formatIDRNumber(val) }} m&sup2;
-      </button>
-      <button
-        type="button"
-        class="quick-btn"
+        <div class="select-indicator"></div>
+        <div class="select-body">
+          <div class="select-header">
+            <span class="select-title">{{ formatIDRNumber(opt.value) }} m&sup2;</span>
+          </div>
+          <p class="select-note">{{ opt.note }}</p>
+        </div>
+      </div>
+      <div
+        class="select-card"
         :class="{ active: state.areaMode === 'custom' }"
+        role="radio"
+        :aria-checked="state.areaMode === 'custom'"
+        tabindex="0"
         @click="toggleArea('custom')"
+        @keydown.enter.prevent="toggleArea('custom')"
+        @keydown.space.prevent="toggleArea('custom')"
       >
-        Ketik Sendiri &hellip;
-      </button>
+        <div class="select-indicator"></div>
+        <div class="select-body">
+          <div class="select-header">
+            <span class="select-title">Ketik Sendiri &hellip;</span>
+          </div>
+          <p class="select-note">Masukkan panjang &times; lebar atau total luas lokasi</p>
+        </div>
+      </div>
     </div>
 
     <!-- Input manual luas (.custom-area-box tersembunyi secara default di CSS) -->

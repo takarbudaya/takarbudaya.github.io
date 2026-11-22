@@ -183,7 +183,7 @@ function loadRecord(row) {
   next.acaraInternal = typeof row.acara_internal === 'boolean' ? row.acara_internal : null;
 
   const luas = Number(row.luas_area);
-  if (row.luas_mode === 'cepat' && QUICK_AREAS.includes(luas)) {
+  if (row.luas_mode === 'cepat' && QUICK_AREAS.some((opt) => opt.value === luas)) {
     next.areaMode = 'quick';
     next.quickAreaVal = luas;
   } else if (row.luas_mode === 'panjang_lebar' && row.panjang != null && row.lebar != null) {

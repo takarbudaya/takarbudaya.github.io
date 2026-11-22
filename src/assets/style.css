@@ -212,7 +212,7 @@ body {
 }
 
 /* Tombol dan input interaktif agar responsif tanpa delay tap 300ms dan tanpa zoom kaget */
-button, input, select, textarea, .select-card, .quick-btn, .counter-btn {
+button, input, select, textarea, .select-card, .counter-btn {
   touch-action: manipulation;
 }
 
@@ -475,52 +475,9 @@ input[type="date"].text-input::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
 
-/* Tombol Cepat Pilihan Luas */
-.quick-buttons-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+/* Pilihan Cepat Luas: memakai kartu .select-card seperti pilihan kepadatan */
+.area-options {
   margin-bottom: 12px;
-}
-
-/* 6 tombol (5 luas + Ketik Sendiri): HP 2 x 3, tablet 3 x 2, layar lebar 1 baris */
-@media (min-width: 480px) {
-  .quick-buttons-row {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (min-width: 760px) {
-  .quick-buttons-row {
-    grid-template-columns: repeat(6, 1fr);
-  }
-}
-
-.quick-btn {
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  padding: 9px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 12.5px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.2s ease;
-}
-
-.quick-btn:hover {
-  background: var(--bg-card-hover);
-  color: var(--text-main);
-  border-color: var(--border-subtle);
-}
-
-.quick-btn.active {
-  background: var(--bg-selected);
-  border-color: var(--gold-prada);
-  color: var(--gold-light);
-  font-weight: 700;
 }
 
 /* Kotak Input Kustom Luas */
