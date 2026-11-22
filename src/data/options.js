@@ -2,7 +2,7 @@
 export const QUICK_AREAS = [
   { value: 100, note: 'Setara luas lapangan badminton' },
   { value: 300, note: 'Setara luas lapangan voli' },
-  { value: 1000, note: 'Setara seperempat luas lapangan basket' }
+  { value: 1000, note: 'Setara luas lapangan basket' }
 ];
 
 /** Pilihan kepadatan penonton (D) dalam orang per m². */
