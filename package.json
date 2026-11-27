@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "TAKAR BUDAYA - Tata Kalkulasi Partisipasi Budaya",
+  "description": "TAKAR BUDAYA - Tata Kelola Data Partisipasi Kebudayaan",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

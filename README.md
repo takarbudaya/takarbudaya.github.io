@@ -1,6 +1,6 @@
 # Takar Budaya
 
-Tata Kalkulasi Partisipasi Budaya — instrumen penghitungan penonton (Metode Jacobs, P = A × D) dan pelaku seni / pendukung.
+Tata Kelola Data Partisipasi Kebudayaan — instrumen penghitungan penonton (Metode Jacobs, P = A × D) dan pelaku seni / pendukung.
 
 Built with Vue 3 + Vite.
 
@@ -32,7 +32,7 @@ Per-account settings live in `public.profil_pengguna` (one row per user, created
 `auth.users`; never add columns to `auth.users` itself). To make an account receive push notifications for new
 reports, tick `terima_notifikasi` for its row in Table Editor; users can read their own row but cannot change it. Any signed-in user can read, add, edit and delete records. Edit changes data columns only
 (`updated_at` is set by a trigger) and opens the calculator at `/?edit=<id>`. Delete is a **soft delete** through the
-`hapus_laporan(p_id)` function (or `hapus_laporan_banyak(p_ids)` for bulk delete of selected rows, max 1000): the row gets `deleted_at` and disappears from the app, but stays in the table.
+`hapus_laporan(p_id)` function, one row at a time (there is no bulk delete): the row gets `deleted_at` and disappears from the app, but stays in the table.
 Restore one in the SQL Editor with `update public.laporan_takar set deleted_at = null where id = <id>;`
 Required fields, the Bidang/UPTD values and length limits are enforced by the database.
 The Bidang/UPTD list lives in both `src/data/options.js` and the SQL `CHECK` constraint; change both together.

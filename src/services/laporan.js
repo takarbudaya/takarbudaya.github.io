@@ -135,15 +135,3 @@ export async function hapusLaporan(id) {
   if (error) throw toUserError(error, 'menghapus data');
   if (data !== true) throw new Error('Gagal menghapus: data tidak ditemukan (mungkin sudah dihapus).');
 }
-
-/**
- * Hapus beberapa laporan sekaligus (soft delete, satu transaksi).
- * @returns {Promise<number>} jumlah data yang benar-benar terhapus
- *   (bisa lebih kecil jika sebagian sudah dihapus orang lain).
- */
-export async function hapusLaporanBanyak(ids) {
-  const supabase = await getClient();
-  const { data, error } = await supabase.rpc('hapus_laporan_banyak', { p_ids: ids });
-  if (error) throw toUserError(error, 'menghapus data');
-  return Number(data) || 0;
-}

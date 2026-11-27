@@ -11,7 +11,7 @@ const routes = [
     path: '/',
     name: 'kalkulator',
     component: KalkulatorView,
-    meta: { title: `${APP_NAME} - Tata Kalkulasi Partisipasi Budaya` }
+    meta: { title: `${APP_NAME} - Tata Kelola Data Partisipasi Kebudayaan` }
   },
   {
     path: '/history',

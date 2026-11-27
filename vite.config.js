@@ -40,7 +40,7 @@ export default defineConfig({
       includeManifestIcons: false,
       manifest: {
         id: '/',
-        name: 'TAKAR BUDAYA - Tata Kalkulasi Partisipasi Budaya',
+        name: 'TAKAR BUDAYA - Tata Kelola Data Partisipasi Kebudayaan',
         short_name: 'Takar Budaya',
         description: 'Instrumen praktis penghitungan penonton (Metode Herbert Jacobs) dan pelaku seni / pendukung.',
         lang: 'id',

@@ -18,7 +18,6 @@ import {
   ambilSemuaRiwayat,
   ambilLaporanByIds,
   hapusLaporan,
-  hapusLaporanBanyak,
   isSupabaseConfigured
 } from '../services/laporan.js';
 import { downloadExcel } from '../utils/excelExport.js';
@@ -279,31 +278,18 @@ async function exportExcel() {
   }
 }
 
-// --- Hapus satu / banyak (dengan dialog konfirmasi) ---
+// --- Hapus satu data (dengan dialog konfirmasi) ---
 const deleteDialog = ref(null);
-const deleteTargets = ref([]); // baris yang akan dihapus
-const deleteIsBulk = ref(false); // dari pilihan (centang) atau dari tombol hapus di baris
+const deleteTarget = ref(null); // baris yang akan dihapus
 const deleting = ref(false);
 const deleteError = ref('');
 
-async function openDeleteDialog(targets, bulk) {
-  deleteTargets.value = targets;
-  deleteIsBulk.value = bulk;
+async function askDelete(row) {
+  deleteTarget.value = row;
   deleteError.value = '';
   // Tunggu isi dialog dirender dulu, agar fokus awal jatuh ke tombol "Batal" (autofocus).
   await nextTick();
   deleteDialog.value?.showModal();
-}
-
-function askDelete(row) {
-  openDeleteDialog([row], false);
-}
-
-function askBulkDelete() {
-  const targets = [...selected.values()].sort(
-    (a, b) => b.tgl_acara.localeCompare(a.tgl_acara) || b.id - a.id
-  );
-  if (targets.length) openDeleteDialog(targets, true);
 }
 
 function closeDelete() {
@@ -311,7 +297,7 @@ function closeDelete() {
 }
 
 function onDialogClose() {
-  deleteTargets.value = [];
+  deleteTarget.value = null;
   deleteError.value = '';
 }
 
@@ -326,38 +312,22 @@ function onDialogClick(event) {
 }
 
 async function confirmDelete() {
-  const targets = deleteTargets.value;
-  if (!targets.length || deleting.value) return;
-  const ids = targets.map((r) => r.id);
+  const row = deleteTarget.value;
+  if (!row || deleting.value) return;
   deleting.value = true;
   deleteError.value = '';
   try {
-    let deletedCount;
-    if (deleteIsBulk.value) {
-      deletedCount = await hapusLaporanBanyak(ids);
-    } else {
-      await hapusLaporan(ids[0]);
-      deletedCount = 1;
-    }
+    await hapusLaporan(row.id);
     // Data yang sedang dibuka di kalkulator (mode edit) ikut dikosongkan.
-    if (ids.includes(editing.id)) resetForm();
-    ids.forEach((id) => selected.delete(id));
+    if (row.id === editing.id) resetForm();
+    selected.delete(row.id);
     deleting.value = false;
     deleteDialog.value?.close();
 
-    if (!deleteIsBulk.value) {
-      const row = targets[0];
-      notice.value = { text: `🗑️ Data “${row.nama_acara}” (${formatTanggalDMY(row.tgl_acara)}) telah dihapus.` };
-    } else {
-      const gone = ids.length - deletedCount;
-      notice.value = {
-        text: `🗑️ ${formatIDRNumber(deletedCount)} data telah dihapus.` +
-          (gone > 0 ? ` (${formatIDRNumber(gone)} data sudah tidak ada sebelumnya.)` : '')
-      };
-    }
+    notice.value = { text: `🗑️ Data “${row.nama_acara}” (${formatTanggalDMY(row.tgl_acara)}) telah dihapus.` };
 
     // Jika halaman ini kini di luar jangkauan (PostgREST akan menolaknya), pindah ke halaman terakhir.
-    const lastPage = Math.max(1, Math.ceil((total.value - deletedCount) / PAGE_SIZE));
+    const lastPage = Math.max(1, Math.ceil((total.value - 1) / PAGE_SIZE));
     if (current.value.page > lastPage) {
       navigate(lastPage);
     } else {
@@ -499,15 +469,6 @@ function rowNumber(index) {
           <template v-if="selectedCount > 0">
             <span class="bulk-count">{{ formatIDRNumber(selectedCount) }} dipilih</span>
             <button type="button" class="link-btn" @click="clearSelection">Batal pilih</button>
-            <button type="button" class="action-btn btn-danger btn-compact" @click="askBulkDelete">
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none"
-                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18" />
-                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-              </svg>
-              <span>Hapus {{ formatIDRNumber(selectedCount) }} data</span>
-            </button>
           </template>
           <button
             type="button"
@@ -722,28 +683,14 @@ function rowNumber(index) {
       @cancel="onDialogCancel"
       @click="onDialogClick"
     >
-      <div v-if="deleteTargets.length" class="confirm-dialog-body">
-        <template v-if="deleteTargets.length === 1">
-          <h2 id="hapusTitle" class="confirm-dialog-title">🗑️ Hapus data ini?</h2>
-          <dl class="confirm-dialog-detail">
-            <div><dt>Acara</dt><dd>{{ deleteTargets[0].nama_acara }}</dd></div>
-            <div><dt>Tanggal</dt><dd>{{ formatTanggalSingkat(deleteTargets[0].tgl_acara) }}</dd></div>
-            <div><dt>Tempat / Lokasi</dt><dd>{{ deleteTargets[0].tempat_acara || '-' }}</dd></div>
-            <div><dt>Bidang / UPTD</dt><dd>{{ deleteTargets[0].bidang }}</dd></div>
-          </dl>
-        </template>
-        <template v-else>
-          <h2 id="hapusTitle" class="confirm-dialog-title">
-            🗑️ Hapus {{ formatIDRNumber(deleteTargets.length) }} data terpilih?
-          </h2>
-          <ol class="confirm-dialog-list" tabindex="0" aria-label="Data yang akan dihapus">
-            <li v-for="row in deleteTargets" :key="row.id">
-              <span class="list-date">{{ formatTanggalDMY(row.tgl_acara) }}</span>
-              <span class="list-name">{{ row.nama_acara }}</span>
-              <span class="list-meta">{{ row.bidang }}</span>
-            </li>
-          </ol>
-        </template>
+      <div v-if="deleteTarget" class="confirm-dialog-body">
+        <h2 id="hapusTitle" class="confirm-dialog-title">🗑️ Hapus data ini?</h2>
+        <dl class="confirm-dialog-detail">
+          <div><dt>Acara</dt><dd>{{ deleteTarget.nama_acara }}</dd></div>
+          <div><dt>Tanggal</dt><dd>{{ formatTanggalSingkat(deleteTarget.tgl_acara) }}</dd></div>
+          <div><dt>Tempat / Lokasi</dt><dd>{{ deleteTarget.tempat_acara || '-' }}</dd></div>
+          <div><dt>Bidang / UPTD</dt><dd>{{ deleteTarget.bidang }}</dd></div>
+        </dl>
         <p id="hapusDesc" class="confirm-dialog-note">
           Data akan hilang dari riwayat dan tidak bisa diedit lagi. Hubungi Bu Esti jika perlu dipulihkan.
         </p>
@@ -753,7 +700,7 @@ function rowNumber(index) {
             Batal
           </button>
           <button type="button" class="action-btn btn-danger" :disabled="deleting" @click="confirmDelete">
-            {{ deleting ? 'Menghapus…' : deleteTargets.length > 1 ? `Hapus ${formatIDRNumber(deleteTargets.length)} data` : 'Hapus' }}
+            {{ deleting ? 'Menghapus…' : 'Hapus' }}
           </button>
         </div>
       </div>

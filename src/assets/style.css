@@ -1935,46 +1935,6 @@ input[type="search"].text-input::-webkit-search-cancel-button {
   gap: 6px;
 }
 
-/* Daftar data di dialog hapus banyak */
-.confirm-dialog-list {
-  max-height: min(240px, 40vh);
-  overflow-y: auto;
-  margin: 0;
-  padding: 4px 0;
-  list-style: decimal inside;
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  font-size: 12.5px;
-}
-
-.confirm-dialog-list li {
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--border-subtle);
-  color: var(--text-dim);
-}
-
-.confirm-dialog-list li:last-child {
-  border-bottom: none;
-}
-
-.confirm-dialog-list .list-date {
-  color: var(--text-muted);
-  margin-right: 6px;
-}
-
-.confirm-dialog-list .list-name {
-  color: var(--text-main);
-  font-weight: 600;
-}
-
-.confirm-dialog-list .list-meta {
-  display: block;
-  margin-left: 22px;
-  font-size: 11.5px;
-  color: var(--text-dim);
-}
-
 /* Halaman login */
 .login-card {
   max-width: 420px;
